@@ -30,6 +30,21 @@ class WorkflowRun(Entity[UUID]):
     def create(cls, project_id: UUID, graph_name: str) -> WorkflowRun:
         return cls(new_id(), project_id, graph_name)
 
+    @classmethod
+    def reconstitute(
+        cls,
+        entity_id: UUID,
+        project_id: UUID,
+        graph_name: str,
+        status: WorkflowStatus,
+        error: str | None,
+    ) -> WorkflowRun:
+        """Rebuild a run from persisted state without replaying the state machine."""
+        run = cls(entity_id, project_id, graph_name)
+        run._status = status
+        run._error = error
+        return run
+
     @property
     def status(self) -> WorkflowStatus:
         return self._status

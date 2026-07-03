@@ -37,6 +37,16 @@ class Organization(Entity[UUID]):
         org._members[owner_id] = Membership(owner_id, Role.OWNER)
         return org
 
+    @classmethod
+    def reconstitute(
+        cls, entity_id: UUID, name: str, slug: Slug, members: list[Membership]
+    ) -> Organization:
+        """Rebuild an organization from persisted state (bypasses creation rules)."""
+        org = cls(entity_id, name, slug)
+        for member in members:
+            org._members[member.user_id] = member
+        return org
+
     @property
     def slug(self) -> Slug:
         return self._slug
