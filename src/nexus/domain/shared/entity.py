@@ -7,13 +7,10 @@ free of third-party dependencies.
 
 from __future__ import annotations
 
-from typing import Generic, TypeVar
 from uuid import UUID, uuid4
 
-ID = TypeVar("ID")
 
-
-class Entity(Generic[ID]):
+class Entity[ID]:
     """An object defined by its identity rather than its attributes."""
 
     def __init__(self, entity_id: ID) -> None:
