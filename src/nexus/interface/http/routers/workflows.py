@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, status
 
 from nexus.application.workflows.dtos import StartWorkflowCommand, WorkflowRunView
+from nexus.infrastructure.observability.metrics import workflow_runs_total
 from nexus.interface.http.dependencies import CurrentUser, WorkflowServiceDep
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
@@ -16,7 +17,9 @@ router = APIRouter(prefix="/workflows", tags=["workflows"])
 async def start_workflow(
     cmd: StartWorkflowCommand, service: WorkflowServiceDep, _user: CurrentUser
 ) -> WorkflowRunView:
-    return await service.start(cmd)
+    view = await service.start(cmd)
+    workflow_runs_total.labels(status=view.status).inc()
+    return view
 
 
 @router.get("/{run_id}", response_model=WorkflowRunView)
