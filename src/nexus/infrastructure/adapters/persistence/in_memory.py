@@ -9,6 +9,11 @@ from __future__ import annotations
 from types import TracebackType
 from uuid import UUID
 
+from nexus.application.ports.repository import (
+    OrganizationRepository,
+    UserRepository,
+    WorkflowRunRepository,
+)
 from nexus.domain.identity.organization import Organization
 from nexus.domain.identity.user import User
 from nexus.domain.workflows.run import WorkflowRun
@@ -58,9 +63,9 @@ class InMemoryUnitOfWork:
     """Non-durable UoW. ``commit``/``rollback`` are no-ops over shared dicts."""
 
     def __init__(self) -> None:
-        self.users = InMemoryUserRepository()
-        self.organizations = InMemoryOrganizationRepository()
-        self.workflow_runs = InMemoryWorkflowRunRepository()
+        self.users: UserRepository = InMemoryUserRepository()
+        self.organizations: OrganizationRepository = InMemoryOrganizationRepository()
+        self.workflow_runs: WorkflowRunRepository = InMemoryWorkflowRunRepository()
         self.committed = False
 
     async def __aenter__(self) -> InMemoryUnitOfWork:

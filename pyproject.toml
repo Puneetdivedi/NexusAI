@@ -65,6 +65,20 @@ strict = true
 packages = ["nexus"]
 mypy_path = "src"
 
+# Optional prod-only backends (installed via the [prod] extra). Their adapters defer
+# these imports, so we don't require type stubs for them in the default environment.
+[[tool.mypy.overrides]]
+module = [
+    "jose.*",
+    "litellm.*",
+    "langgraph.*",
+    "langfuse.*",
+    "celery.*",
+    "qdrant_client.*",
+    "opentelemetry.*",
+]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

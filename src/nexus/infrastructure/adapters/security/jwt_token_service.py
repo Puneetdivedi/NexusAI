@@ -10,6 +10,7 @@ import base64
 import hashlib
 import hmac
 import json
+from collections.abc import Mapping
 from datetime import timedelta
 from uuid import UUID
 
@@ -67,7 +68,7 @@ class JwtTokenService:
             raise InvalidToken("Token expired")
         return AuthenticatedUser(user_id=UUID(payload["sub"]), email=payload["email"])
 
-    def _encode(self, obj: dict[str, object]) -> str:
+    def _encode(self, obj: Mapping[str, object]) -> str:
         return _b64url_encode(json.dumps(obj, separators=(",", ":")).encode("utf-8"))
 
     def _sign(self, signing_input: str) -> str:

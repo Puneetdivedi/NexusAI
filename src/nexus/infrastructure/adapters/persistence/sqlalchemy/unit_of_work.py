@@ -6,6 +6,11 @@ from types import TracebackType
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from nexus.application.ports.repository import (
+    OrganizationRepository,
+    UserRepository,
+    WorkflowRunRepository,
+)
 from nexus.infrastructure.adapters.persistence.sqlalchemy.repositories import (
     SqlAlchemyOrganizationRepository,
     SqlAlchemyUserRepository,
@@ -14,6 +19,10 @@ from nexus.infrastructure.adapters.persistence.sqlalchemy.repositories import (
 
 
 class SqlAlchemyUnitOfWork:
+    users: UserRepository
+    organizations: OrganizationRepository
+    workflow_runs: WorkflowRunRepository
+
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
         self._session: AsyncSession | None = None
