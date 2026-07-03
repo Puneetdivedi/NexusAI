@@ -1,0 +1,16 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.import_linter_cache
+htmlcov
+.coverage
+node_modules
+.next
+pgdata
+qdrantdata
+*.log
+.env
