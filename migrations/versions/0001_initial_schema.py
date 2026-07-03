@@ -25,6 +25,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(length=320), nullable=False),
         sa.Column("display_name", sa.String(length=200), nullable=False),
         sa.Column("is_active", sa.Boolean(), nullable=False),
+        sa.Column("password_hash", sa.String(length=256), nullable=True),
     )
     op.create_index("ix_users_email", "users", ["email"], unique=True)
 

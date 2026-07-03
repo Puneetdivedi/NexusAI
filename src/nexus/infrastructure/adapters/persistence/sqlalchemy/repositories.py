@@ -36,6 +36,7 @@ class SqlAlchemyUserRepository:
                 email=user.email.value,
                 display_name=user.display_name,
                 is_active=user.is_active,
+                password_hash=user.password_hash,
             )
         )
 
@@ -50,7 +51,13 @@ class SqlAlchemyUserRepository:
 
     @staticmethod
     def _to_domain(row: UserRow) -> User:
-        return User(row.id, Email(row.email), row.display_name, is_active=row.is_active)
+        return User(
+            row.id,
+            Email(row.email),
+            row.display_name,
+            is_active=row.is_active,
+            password_hash=row.password_hash,
+        )
 
 
 class SqlAlchemyOrganizationRepository:
@@ -58,12 +65,14 @@ class SqlAlchemyOrganizationRepository:
         self._session = session
 
     async def add(self, org: Organization) -> None:
+        # merge() upserts by primary key, so this doubles as insert and save. Membership
+        # rows are reconciled by their composite key via the cascading relationship.
         row = OrganizationRow(id=org.id, name=org.name, slug=org.slug.value)
         row.memberships = [
             MembershipRow(organization_id=org.id, user_id=m.user_id, role=m.role.value)
             for m in org.members
         ]
-        self._session.add(row)
+        await self._session.merge(row)
 
     async def get(self, org_id: UUID) -> Organization | None:
         row = await self._session.get(OrganizationRow, org_id)
